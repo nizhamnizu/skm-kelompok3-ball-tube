@@ -386,7 +386,9 @@ $$\mu = \frac{1}{N}\sum_{i=1}^{N} x_i, \qquad \sigma = \sqrt{\frac{1}{N-1}\sum_{
 
 | Tanggal | *Tool* AI | *Prompt* / Instruksi Penggunaan | Bagian Disunting | Verifikasi |
 | --- | --- | --- | --- | --- |
-| [Tgl] | [**Contoh:** ChatGPT / Gemini] | [**Contoh:** Tolong perbaiki tata bahasa pada paragraf latar belakang...] | [**Contoh:** Subbab 1.1 Latar Belakang] | [**Contoh:** Diperiksa & valid] |
-| [Tgl] | [**Contoh:** Claude / DeepSeek] | [**Contoh:** *Check grammar and flow for section 4.2...*] | [**Contoh:** Subbab 4.2 Analisis Kritis] | [**Contoh:** Sesuai fakta] |
+| 29 Des 2026 | Gemini | *"Bantu rapikan tata bahasa, struktur kalimat, dan konsistensi format Markdown pada draf awal Bab 1–2 yang sudah kami susun."* | Subbab 1.1–1.3 & Bab 2 | Diperiksa ulang bersama kelompok & disesuaikan dengan spesifikasi alat nyata |
+| 29 Des 2026 | Antigravity | *"Koreksi laporan kami dan cek ketidaksinkronan antara tabel simulasi, perhitungan rata-rata/standar deviasi, serta data pengujian CSV."* | Subbab 2.2, 2.4, 3.4, 4.1 | Diverifikasi terhadap log CSV eksperimen dan perhitungan kelompok |
+| 29–30 Des 2026 | Antigravity | *"Buatkan skema wiring (Gambar 3.1) dan flowchart PID digital (Gambar 3.3) sesuai pinout GPIO 26, komponen, dan alur firmware kami."* | Subbab 3.1 (Gambar 3.1 & 3.3) | Dicek langsung terhadap *wiring* fisik alat dan kode `vl530x.ino` |
+| 30 Des 2026 | Gemini & Antigravity | *"Bantu menyusun redaksi analisis kritis, kesimpulan, serta merapikan sitasi dan format draf berdasarkan data uji akhir kami (`SKM_Data_Final`)."* | Subbab 4.2, Bab 5, & Daftar Pustaka | Seluruh angka berasal dari pengujian luring kelompok; narasi ditinjau ulang |
 
 > **Catatan:** Lampirkan juga tangkapan layar hasil eksekusi *prompt* AI di setiap baris pada tabel.
