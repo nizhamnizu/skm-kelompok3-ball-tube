@@ -323,19 +323,20 @@ $$\mu = \frac{1}{N}\sum_{i=1}^{N} x_i, \qquad \sigma = \sqrt{\frac{1}{N-1}\sum_{
 
 ## 4.2 Analisis Kritis Mendalam
 
-1. **Pengaruh Fisik Perubahan *Gain* PID (`03`, `04`, `05` pada `12 V`)**
-   - **Hanya P (`03_pid_var1_P.csv`, $K_p = 0{,}0040$, $K_i = 0$, $K_d = 0$):** tanpa aksi integral menyisakan galat tunak terbesar (`e_ss = +1,21 cm` / `3,19%`) dan tanpa aksi derivatif menghasilkan *overshoot* paling besar (`M_p = 220,98%`).
-   - **PID Agresif tanpa D (`04_pid_var2_Osilasi.csv`, $K_p = 0{,}0150$, $K_i = 0{,}0040$, $K_d = 0$):** pada adaptor `12 V` dengan daerah kerja lebih lebar (`85–88%`), penguatan `Kp`–`Ki` tinggi justru memberi akurasi akhir sangat baik (`y_ss = 37,98 cm`, **`e_ss = +0,02 cm / 0,05%`**) dan *rise time* tercepat (`T_r = 0,30 s`), dengan *settling time* `5,94 s`.
-   - **PID Optimal (`05_pid_var3_Optimal.csv`, $K_p = 0{,}0060$, $K_i = 0{,}0020$, $K_d = 0{,}0050$):** memberikan keseimbangan waktu puncak tercepat (`T_p = 3,94 s`) dan *repeatability* sangat konsisten di `N = 5` (`y_ss = 36,99 ± 0,10 cm`, `T_s = 4,43 ± 0,90 s`, `M_p = 29,03 ± 7,79%`).
+1. **Pengaruh Perubahan *Gain* PID pada Alat 12 V (`03`, `04`, `05`)**
+   - **Hanya P (`03_pid_var1_P.csv`, $K_p = 0{,}0040$, $K_i = 0$, $K_d = 0$):** Karena hanya mengandalkan P tanpa bantuan I untuk mengompensasi berat bola, posisi akhir bola masih meleset paling jauh (`e_ss = +1,21 cm` atau `3,19%`). Selain itu, karena tidak ada rem D, bola langsung memantul tinggi di awal dengan *overshoot* terbesar (`M_p = 220,98%`).
+   - **PID Agresif tanpa D (`04_pid_var2_Osilasi.csv`, $K_p = 0{,}0150$, $K_i = 0{,}0040$, $K_d = 0$):** Dengan catu `12 V` yang memberi ruang kerja lebih lebar (`85–88%`), menaikkan `Kp` dan `Ki` membuat bola naik paling cepat (`T_r = 0,30 s`) dan sangat akurat di akhir (`y_ss = 37,98 cm`, **`e_ss = +0,02 cm` atau `0,05%`**). Namun, karena tidak ada rem D, bola membutuhkan waktu cukup lama untuk tenang (`T_s = 5,94 s`).
+   - **PID Optimal (`05_pid_var3_Optimal.csv`, $K_p = 0{,}0060$, $K_i = 0{,}0020$, $K_d = 0{,}0050$):** Penambahan rem D menghasilkan waktu puncak lebih cepat (`T_p = 3,94 s`) dan hasil yang sangat konsisten saat diuji 5 kali berturut-turut (`y_ss = 36,99 ± 0,10 cm`, `T_s = 4,43 ± 0,90 s`, `M_p = 29,03 ± 7,79%`).
 
-2. **Kompromi Desain (*Trade-off*) & Perbandingan `12 V` vs Simulasi**
-   - Pergantian catu daya ke **`12 V`** memperlebar daerah kerja aktif dari `~1%` menjadi **`~3%` (`85,0%–88,0%`)**, sehingga bola naik lebih halus, tidak mudah tersangkut di penahan atas, dan seluruh pengujian berjalan `100%` tanpa *failsafe*.
-   - *Gain* *hardware* tetap lebih kecil secara nominal dibanding simulasi MATLAB (Bab 2.4) akibat perbedaan satuan (`%/mm` vs `%/cm`) dan karakteristik *dead-zone* lebar kipas *brushless* yang belum dimodelkan pada simulasi nominal.
+2. **Kompromi Desain (*Trade-off*) & Beda Skala dengan Simulasi**
+   - **Keuntungan memakai adaptor `12 V`:** Catu daya `12 V` memperlebar daerah kerja aktif kipas dari `~1%` menjadi **`~3%` (`85,0%–88,0%`)**. Hasilnya, bola bergerak naik jauh lebih mulus, tidak tersangkut di penahan atas, dan seluruh pengujian berjalan `100%` tanpa *failsafe*.
+   - **Kompromi antar parameter:** Terlihat jelas adanya *trade-off*: memperbesar `Kp` dan `Ki` (Variasi 2) menghasilkan error sangat kecil (`0,02 cm`), tetapi waktu tenangnya lebih lama (`5,94 s`). Sebaliknya, pada Variasi 3 waktu tenangnya membaik (`4,43 s`), tetapi menyisakan selisih `1,01 cm` karena `Ki` lebih kecil.
+   - **Kenapa gain alat berbeda dengan simulasi MATLAB (Bab 2.4):** Gain di ESP32 tampak jauh lebih kecil karena memakai satuan milimeter (`%/mm`, bukan `%/cm`) dan simulasi MATLAB belum memasukkan *dead-zone* kipas yang sangat lebar.
 
-3. **Faktor Non-Idealitas *Hardware***
-   - ***Dead-zone* lebar (`0%–85,0%`):** akibat kendali PWM sisi-daya (`AOD4184`, `1000 Hz`) pada kipas *brushless* San Ace. Resolusi PWM **`12-bit`** (`4096` langkah) menjaga langkah koreksi PID tetap halus di dalam rentang `83,0%–88,5%`.
-   - **Sensitivitas posisi sensor `VL53L0X`:** bidang pandang 25° menuntut dudukan kaku yang terpisah dari penahan bola agar laser tidak mengenai dinding mika saat bola bergetar.
-   - **Tunda filter:** kombinasi Median 3 + EMA (`α = 0,40`) meredam *noise* jarak dengan baik tetapi memberi sedikit jeda fasa yang ikut berkontribusi terhadap $M_p$ dan $T_s$ di atas `3,0 s`.
+3. **Faktor Fisik (*Non-Idealitas Hardware*) yang Memengaruhi Hasil**
+   - ***Dead-zone* kipas sangat lebar (`0%–85,0%`):** Pada kontrol daya lewat MOSFET `AOD4184` (`1000 Hz`), bola baru mulai terangkat di atas `85%`. Artinya, seluruh kendali PID hanya bekerja di ruang sempit **`83,0%–88,5%`**. Pemakaian resolusi PWM **`12-bit`** (`4096` tingkat) sangat membantu agar pengaturan angin di rentang sempit ini tetap halus.
+   - **Posisi & sudut pandang sensor `VL53L0X`:** Karena laser sensor memiliki sudut pandang `25°`, dudukan sensor harus dibuat kaku dan terpisah dari penahan bola agar sinar tidak memantul ke dinding tabung mika saat bola bergetar.
+   - **Jeda waktu dari filter sensor:** Gabungan filter Median 3 + EMA (`α = 0,40`) berhasil membuat pembacaan stabil tanpa *noise*, tetapi memberi sedikit jeda waktu sehingga rem D agak terlambat menahan pantulan awal dan membuat `M_p` serta `T_s` masih di atas `3,0 s`.
 
 ---
 
