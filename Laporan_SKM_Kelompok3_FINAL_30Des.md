@@ -1,6 +1,12 @@
 ---
 title: Laporan Tugas Besar SKM — Kelompok 3
 tags: [SKM, Laporan, Tugas Besar]
+
+---
+
+---
+title: Laporan Tugas Besar SKM — Kelompok 3
+tags: [SKM, Laporan, Tugas Besar]
 ---
 
 # LAPORAN PROYEK TUGAS BESAR SISTEM KENDALI DAN MEKANIKA
@@ -21,7 +27,7 @@ tags: [SKM, Laporan, Tugas Besar]
 | **No** | **Nama Mahasiswa & NIM** | **Peran & Tanggung Jawab Spesifik** |
 | --- | --- | --- |
 | 1 | Aditya Mahardika R – 101032400133 | Hardware & Wiring (perancangan dan perakitan konstruksi tabung, dudukan kipas dan sensor; wiring ESP32, VL53L0X, modul AOD4184, kipas 12 V, dan adaptor; pemasangan proteksi rangkaian) |
-| 2 | Naeyssa Tatia Putra – 101032400221 | Firmware & Algoritma PID (pemrograman C++/Arduino pada ESP32: pembacaan VL53L0X dan filter ringan, PWM motor DC, PID diskrit, serta pengiriman data real-time ke Serial Monitor/CSV) |
+| 2 | Naeyssa Tatia Putri – 101032400221 | Firmware & Algoritma PID (pemrograman C++/Arduino pada ESP32: pembacaan VL53L0X dan filter ringan, PWM motor DC, PID diskrit, serta pengiriman data real-time ke Serial Monitor/CSV) |
 | 3 | M. Aditio Listiandi – 101032400195 | Pengujian & Data Logging (SOP pengujian, eksperimen open-loop, 3 variasi tuning PID, repeatability, dan uji gangguan; penyimpanan raw log dan plot respons transien) |
 | 4 | Nizham Faris Hasbillah – 101032400142 | Pemodelan & Analisis Data (diagram blok closed-loop, fungsi transfer plant Ball & Tube, perhitungan parameter transien Td, Tr, Tp, Ts, Mp, ess, dan analisis trade-off; penyusunan laporan) |
 
@@ -169,7 +175,7 @@ Batas validitas: model linear hanya berlaku di sekitar titik operasi (`85,0–88
 | **Driver motor** | Modul Dual-MOSFET AOD4184A (saklar sisi-bawah dengan sinyal PWM) | MOSFET N-channel 40 V; R<sub>DS(on)</sub> < 11 mΩ pada V<sub>GS</sub> = 4,5 V; V<sub>GS(th)</sub> 1,7–2,6 V [7]. Kompatibel logika 3,3 V ESP32 (tegangan *trigger* modul `3,3–20 V DC`); frekuensi PWM yang dipakai: **`1000 Hz`** |
 | **Sensor feedback** | VL53L0X (sensor jarak laser Time-of-Flight) | Jangkauan hingga 2 m (kondisi ideal); laser VCSEL 940 nm Class 1; antarmuka I2C hingga 400 kHz; catu chip 2,6–3,5 V; medan pandang 25° [5]. Pin: `SDA → GPIO 21`, `SCL → GPIO 22`, `VIN → 3V3`, `GND → GND`. Filter: Median 3 + EMA (**`α = 0,40`**), mode `DEFAULT`, periode baca **`50 ms`**. Modul breakout: `GY-VL53L0XV2` (VL53L0X v2 dengan regulator LDO bawaan) |
 | **Mikrokontroler (PID digital)** | ESP32 DevKit V1 | Mikroprosesor Xtensa LX6 32-bit hingga 240 MHz; logika 3,3 V; LED PWM (LEDC) hingga 16 kanal; I2C [6]. Pin PWM tunggal: **`GPIO 26`** (tanpa `GPIO 25`/BC337), resolusi **`12-bit`** (`0–4095`), periode cuplik T<sub>a</sub> = **`50 ms`** (`20 Hz`), serial `115200 baud` |
-| **Catu daya dan proteksi** | Adaptor DC **12 V 2 A**; dioda flyback 1N4007; kapasitor dekupling 220 µF/25 V | *Common ground* dengan `GND` ESP32. Dioda dipasang paralel terbalik pada kipas untuk meredam lonjakan tegangan induktif; kapasitor menstabilkan catu dekat beban. Tegangan nominal: `12 V DC` |
+| **Catu daya dan proteksi** | Adaptor DC **12 V 1 A**; dioda flyback 1N4007; kapasitor dekupling 220 µF/25 V | *Common ground* dengan `GND` ESP32. Dioda dipasang paralel terbalik pada kipas untuk meredam lonjakan tegangan induktif; kapasitor menstabilkan catu dekat beban. Tegangan nominal: `12 V DC` |
 | **Konstruksi mekanik** | Tabung mika bening vertikal, bola pingpong 40 mm, kasa penahan di atas kipas, kaki penyangga (stik es krim) | Tinggi tabung **`66 cm`**; jarak referensi sensor ke dasar tabung `d_0 ≈ 580 mm`; penahan atas `≈ 23–25 mm` dari sensor; massa bola **`2,7 g`** (`0,0027 kg`); diameter dalam tabung **`45 mm`** (`4,5 cm`); celah isap udara **`0,7 cm`** |
 
 Skema *wiring* lengkap dan foto alat disajikan pada Subbab 3.1.
@@ -207,11 +213,13 @@ Skema *wiring* lengkap dan foto alat disajikan pada Subbab 3.1.
 
 ## 3.1 Realisasi Sistem
 
-![Gambar 3.1 Skema Wiring](https://raw.githubusercontent.com/nizhamnizu/skm-kelompok3-ball-tube/main/plots/Gambar_3_1_Skema_Wiring.png)
+![Gambar 3.1_Wiring Sistem](https://hackmd.io/_uploads/Sk0r3LmMXx.jpg)
 
 **Gambar 3.1** Skema rangkaian/*wiring* sistem.
 
-> 🖼️ *[Sisipkan gambar: Foto realisasi alat]*
+- [ ] ![Gambar 3.2_Realisasi alat_a](https://hackmd.io/_uploads/BkmL0LXGXg.jpg)
+- [ ] ![Gambar 3.2_Realisasi alat_b](https://hackmd.io/_uploads/Sk1wAL7MXg.jpg)
+
 
 **Gambar 3.2** Foto realisasi alat.
 
@@ -322,8 +330,8 @@ $$\mu = \frac{1}{N}\sum_{i=1}^{N} x_i, \qquad \sigma = \sqrt{\frac{1}{N-1}\sum_{
 | *Recovery Time* gangguan (pita 2%) | ≤ 3,0 s | `4,89 s` (simpangan maks `10,44 cm` / `27,47%`) | **Belum tercapai** (sistem mampu pulih kembali tanpa *failsafe*) |
 
 ## 4.2 Analisis Kritis Mendalam
-
 1. **Pengaruh Perubahan *Gain* PID pada Alat 12 V (`03`, `04`, `05`)**
+
    - **Hanya P (`03_pid_var1_P.csv`, $K_p = 0{,}0040$, $K_i = 0$, $K_d = 0$):** Karena hanya mengandalkan P tanpa bantuan I untuk mengompensasi berat bola, posisi akhir bola masih meleset paling jauh (`e_ss = +1,21 cm` atau `3,19%`). Selain itu, karena tidak ada rem D, bola langsung memantul tinggi di awal dengan *overshoot* terbesar (`M_p = 220,98%`).
    - **PID Agresif tanpa D (`04_pid_var2_Osilasi.csv`, $K_p = 0{,}0150$, $K_i = 0{,}0040$, $K_d = 0$):** Dengan catu `12 V` yang memberi ruang kerja lebih lebar (`85–88%`), menaikkan `Kp` dan `Ki` membuat bola naik paling cepat (`T_r = 0,30 s`) dan sangat akurat di akhir (`y_ss = 37,98 cm`, **`e_ss = +0,02 cm` atau `0,05%`**). Namun, karena tidak ada rem D, bola membutuhkan waktu cukup lama untuk tenang (`T_s = 5,94 s`).
    - **PID Optimal (`05_pid_var3_Optimal.csv`, $K_p = 0{,}0060$, $K_i = 0{,}0020$, $K_d = 0{,}0050$):** Penambahan rem D menghasilkan waktu puncak lebih cepat (`T_p = 3,94 s`) dan hasil yang sangat konsisten saat diuji 5 kali berturut-turut (`y_ss = 36,99 ± 0,10 cm`, `T_s = 4,43 ± 0,90 s`, `M_p = 29,03 ± 7,79%`).
@@ -344,7 +352,7 @@ $$\mu = \frac{1}{N}\sum_{i=1}^{N} x_i, \qquad \sigma = \sqrt{\frac{1}{N-1}\sum_{
 
 ## 5.1 Kesimpulan
 
-1. **Realisasi & Karakteristik *Open-Loop* `12 V` (Tujuan 1):** Sistem kendali PID digital berbasis ESP32 DevKit V1, sensor VL53L0X (`50 ms / 20 Hz`, Median 3 + EMA `α = 0,40`), modul MOSFET AOD4184 (`GPIO 26`, PWM `1000 Hz`, `12-bit`), adaptor **`12 V 2 A`**, dan kipas Sanyo Denki San Ace `9GAX0412P3S006` telah direalisasikan dengan *dead-zone* hingga `85,0%` dan daerah kerja aktif `86,0%–88,0%` (`+18,95` s.d. `+22,04 cm/s`), mendukung Hipotesis A (model integrator).
+1. **Realisasi & Karakteristik *Open-Loop* `12 V` (Tujuan 1):** Sistem kendali PID digital berbasis ESP32 DevKit V1, sensor VL53L0X (`50 ms / 20 Hz`, Median 3 + EMA `α = 0,40`), modul MOSFET AOD4184 (`GPIO 26`, PWM `1000 Hz`, `12-bit`), adaptor **`12 V 1 A`**, dan kipas Sanyo Denki San Ace `9GAX0412P3S006` telah direalisasikan dengan *dead-zone* hingga `85,0%` dan daerah kerja aktif `86,0%–88,0%` (`+18,95` s.d. `+22,04 cm/s`), mendukung Hipotesis A (model integrator).
 2. **Pencapaian Target Respons Transien (Tujuan 2):** Pada konfigurasi Variasi 3 (`N = 5`), diperoleh `T_s = 4,43 ± 0,90 s`, `M_p = 29,03 ± 7,79%`, dan `e_ss = 1,01 ± 0,10 cm` (`2,67%`); sementara Variasi 2 (`Kp = 0,015`, `Ki = 0,004`) berhasil menembus target galat tunak dengan **`e_ss = +0,02 cm` (`0,05%`)**.
 3. **Korelasi *Gain* PID (Tujuan 3):** Pengendali P murni (`Kp = 0,0040`) menghasilkan *overshoot* terbesar (`220,98%`) dan `e_ss = +1,21 cm`; menambahkan `Ki = 0,0040` dengan `Kp = 0,0150` (Variasi 2) menekan `e_ss` ke `0,02 cm` dan `M_p` ke `25,50%`; sedangkan Variasi 3 (`Kp = 0,006, Ki = 0,002, Kd = 0,005`) memberikan respons konsisten di `N = 5`.
 4. **Konsistensi/*Repeatability* $N = 5$ (Tujuan 4):** Seluruh 5 pengujian berjalan utuh (`165/165` baris) tanpa *failsafe* dengan sebaran posisi akhir sangat rapat (`y_ss = 36,99 cm`, $\sigma = \mathbf{0{,}10\text{ cm}}$ / `1,0 mm`; `T_s = 4,43 ± 0,90 s`; `M_p = 29,03 ± 7,79%`).

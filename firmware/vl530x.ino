@@ -9,7 +9,7 @@
 #endif
 
 // =====================================================
-// 1. KONFIGURASI PIN (KHUSUS AOD4184 - TANPA BC337)
+// 1. KONFIGURASI PIN AOD4184
 // =====================================================
 
 #define PIN_SDA          21
@@ -30,11 +30,11 @@ const uint32_t PWM_MAX = (1UL << PWM_RESOLUTION) - 1; // 4095
 // 3. BATAS DUTY KIPAS (PRESISI DESIMAL)
 // =====================================================
 
-// Rentang aktif San Ace di AOD4184 1000 Hz:
-// ~91-92% melayang, >=93% mentok atas.
-// Bisa diubah live dari Serial Monitor: min 89 / max 94
-float fanMinDuty = 90.0f;
-float fanMaxDuty = 93.0f;
+// Rentang aktif San Ace di AOD4184 1000 Hz (Adaptor 12 V):
+// dead-zone <=85%, aktif 85.0-88.0%, bias melayang ~86.0%.
+// Bisa diubah live dari Serial Monitor: min 83.0 / max 88.5
+float fanMinDuty = 83.0f;
+float fanMaxDuty = 88.5f;
 
 float fanDuty    = 0.0f;
 bool  fanEnabled = false;
@@ -75,13 +75,12 @@ const int INVALID_LIMIT = 15; // ~0.75 detik gagal berturut-turut -> failsafe
 
 float setpoint = 200.0f; // mm dari sensor ke bola
 
-// Nilai awal aman untuk rentang sempit 90.0 - 93.0%
-// (error 100 mm * Kp 0.010 = perubahan 1.0% duty)
-float Kp = 0.010f;
+// Nilai PID Optimal hasil pengujian 12 V (SKM_Data_12V, sp = 200 mm / 38.0 cm)
+float Kp = 0.006f;
 float Ki = 0.002f;
-float Kd = 0.003f;
+float Kd = 0.005f;
 
-float pidBias = 91.5f;   // duty melayang awal (%)
+float pidBias = 86.0f;   // duty melayang awal (%) pada adaptor 12 V
 
 float pidIntegral     = 0.0f;
 float prevMeasurement = 0.0f;
