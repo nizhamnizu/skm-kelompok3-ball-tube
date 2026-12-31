@@ -207,7 +207,7 @@ Skema *wiring* lengkap dan foto alat disajikan pada Subbab 3.1.
 
 ## 3.1 Realisasi Sistem
 
-> 🖼️ *[Sisipkan file: `Gambar_3_1_Skema_Wiring.png` — skema final GPIO 26 → AOD4184 + VL53L0X pada GPIO 21/22 + Adaptor 12 V]*
+![Gambar 3.1 Skema Wiring](https://raw.githubusercontent.com/nizhamnizu/skm-kelompok3-ball-tube/main/plots/Gambar_3_1_Skema_Wiring.png)
 
 **Gambar 3.1** Skema rangkaian/*wiring* sistem.
 
@@ -215,7 +215,7 @@ Skema *wiring* lengkap dan foto alat disajikan pada Subbab 3.1.
 
 **Gambar 3.2** Foto realisasi alat.
 
-> 🖼️ *[Sisipkan file: `Gambar_3_3_Flowchart_PID.png`]*
+![Gambar 3.3 Diagram Alir PID](https://raw.githubusercontent.com/nizhamnizu/skm-kelompok3-ball-tube/main/plots/Gambar_3_3_Flowchart_PID.png)
 
 **Gambar 3.3** Diagram alir program PID digital pada ESP32.
 
@@ -233,11 +233,11 @@ Pengujian *open-loop* 5 titik dilakukan menggunakan **adaptor 12 V** pada *wirin
 
 > *Catatan:* Tegangan efektif dihitung nominal dari $(duty/100)\times 12\text{ V}$. Dengan adaptor `12 V`, daerah kerja aktif lebih lebar (`85,0%–88,0%`, lebar `3%`) dan transisi bola jauh lebih halus dibanding pengujian awal.
 
-> 🖼️ *[Sisipkan file: `SKM_Data_12V/Gambar_3_4_Open_Loop_5Titik.png`]*
+![Gambar 3.4 Karakteristik Open-Loop 12 V](https://raw.githubusercontent.com/nizhamnizu/skm-kelompok3-ball-tube/main/plots/Gambar_3_4_Open_Loop_5Titik.png)
 
 **Gambar 3.4** Grafik hubungan *duty cycle* PWM terhadap kecepatan naik bola (*open-loop* `12 V`, 5 titik uji).
 
-> 🖼️ *[Sisipkan file: `SKM_Data_12V/Gambar_3_5_Open_Loop_Step_Response.png`]*
+![Gambar 3.5 Step Response Open-Loop 12 V](https://raw.githubusercontent.com/nizhamnizu/skm-kelompok3-ball-tube/main/plots/Gambar_3_5_Open_Loop_Step_Response.png)
 
 **Gambar 3.5** Grafik *step response open-loop* `12 V` (`85,0% → 87,5% → OFF`, **99 baris valid** pada fase `step`, data di `SKM_Data_12V/02_open_loop_step_response.csv`).
 
@@ -268,7 +268,9 @@ Penyetelan parameter PID dilakukan secara empiris berbasis hasil uji *open-loop*
 | Posisi akhir rata-rata ($y_{ss}$) | — | 36,79 cm | **37,98 cm** | 37,26 cm |
 | *Steady-State Error* ($e_{ss}$) | — | 3,19 % (+1,21 cm) | **0,05 % (+0,02 cm)** | 1,95 % (+0,74 cm) |
 
-> 🖼️ *[Sisipkan file: `SKM_Data_12V/Gambar_3_6_PID_Comparison.png` dan `SKM_Data_12V/Gambar_3_6b_PID_Optimal_Detail.png`]*
+![Gambar 3.6 Perbandingan Step Response 12 V](https://raw.githubusercontent.com/nizhamnizu/skm-kelompok3-ball-tube/main/plots/Gambar_3_6_PID_Comparison.png)
+
+![Gambar 3.6b Detail PID Optimal 12 V](https://raw.githubusercontent.com/nizhamnizu/skm-kelompok3-ball-tube/main/plots/Gambar_3_6b_PID_Optimal_Detail.png)
 
 **Gambar 3.6** Grafik *step response* `12 V` hasil *tuning* pada *hardware* untuk ketiga variasi (`sp = 200 mm` / `38,0 cm`).
 
@@ -288,7 +290,7 @@ Pengujian *repeatability* dilakukan sebanyak $N = 5$ kali menggunakan parameter 
 
 > *Catatan konsistensi:* Posisi akhir kelima pengujian sangat rapat di rentang **`36,82–37,07 cm`** dengan standar deviasi hanya **`0,10 cm` (`1,0 mm`)**.
 
-> 🖼️ *[Sisipkan file: `SKM_Data_12V/Gambar_3_6c_Repeatability_N5.png`]*
+![Gambar 3.6c Uji Konsistensi 12 V](https://raw.githubusercontent.com/nizhamnizu/skm-kelompok3-ball-tube/main/plots/Gambar_3_6c_Repeatability_N5.png)
 
 **Gambar 3.6c** Grafik uji konsistensi `12 V` (*repeatability*, $N = 5$) menggunakan parameter PID Optimal.
 
@@ -302,7 +304,7 @@ $$\mu = \frac{1}{N}\sum_{i=1}^{N} x_i, \qquad \sigma = \sqrt{\frac{1}{N-1}\sum_{
 - **Waktu Pemulihan (*Recovery Time*, pita toleransi 2%):** **`4,89 detik`**
 - **Penyimpangan Maksimum Sinyal pasca-gangguan:** **`10,44 cm`** (**`27,47%`** dari *setpoint* `38,0 cm`)
 
-> 🖼️ *[Sisipkan file: `SKM_Data_12V/Gambar_3_7_Disturbance_Rejection.png`]*
+![Gambar 3.7 Uji Ketahanan Gangguan 12 V](https://raw.githubusercontent.com/nizhamnizu/skm-kelompok3-ball-tube/main/plots/Gambar_3_7_Disturbance_Rejection.png)
 
 **Gambar 3.7** Grafik respons sistem `12 V` terhadap gangguan penurunan aliran udara sesaat (`duty = 80,0%`, `0,5 s`).
 
