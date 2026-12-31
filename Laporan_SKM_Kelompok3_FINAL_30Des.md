@@ -117,7 +117,7 @@ dengan konstanta filter derivatif $T_f = \mathbf{0{,}05\text{ s}}$.
 
 $$u_k = \mathrm{sat}\big(u_{bias} + K_p\,e_k + I_k + K_d\,D_k;\; u_{min},\,u_{max}\big)$$
 
-dengan nilai pengujian final (`SKM_Data_Final`, 30 Desember 2026): $u_{bias} = \mathbf{90{,}8\%}$, $u_{min} = \mathbf{88{,}5\%}$, dan $u_{max} = \mathbf{92{,}5\%}$. Konvensi *error* pada *firmware* adalah $e_k = \text{filt\_mm} - \text{sp\_mm}$ (`error_mm > 0` berarti bola terlalu rendah sehingga *duty* dinaikkan), sehingga *gain* $K_p$ pada *firmware* bersatuan **`%/mm`** (mis. $K_p = 0{,}0060\,\%/\text{mm}$ setara **`0,060 %/cm`**).
+dengan nilai pengujian **adaptor 12 V** (`SKM_Data_12V`, 31 Desember 2026): $u_{bias} = \mathbf{86{,}0\%}$, $u_{min} = \mathbf{83{,}0\%}$, dan $u_{max} = \mathbf{88{,}5\%}$. Konvensi *error* pada *firmware* adalah $e_k = \text{filt\_mm} - \text{sp\_mm}$ (`error_mm > 0` berarti bola terlalu rendah sehingga *duty* dinaikkan), sehingga *gain* $K_p$ pada *firmware* bersatuan **`%/mm`** ($K_p = 0{,}0060\,\%/\text{mm}$ setara **`0,060 %/cm`**).
 
 Catatan notasi: pada laporan ini $T_d$ adalah *delay time*, sedangkan waktu derivatif ditulis $T_D$ dan waktu integral $T_i$, dengan $K_i = K_p/T_i$ dan $K_d = K_p\cdot T_D$.
 
@@ -145,7 +145,7 @@ $$G(s)=\frac{Y(s)}{U(s)}=\frac{K\,e^{-\theta s}}{s\,(\tau s+1)}$$
 
 $$G(s)=\frac{Y(s)}{U(s)}=\frac{K\,e^{-\theta s}}{\tau s+1}$$
 
-Berdasarkan hasil uji *open-loop* pada Subbab 3.2 (`01_open_loop_5titik.csv` dan `02_open_loop_step_response.csv`), ketika *duty* dinaikkan di atas ambang angkat (`91,5%`–`92,0%`), ketinggian bola terus bertambah naik (`+6,26 cm/s` pada `91,5%` dan `+11,22 cm/s` pada `92,0%`). Perilaku ini **mendukung Hipotesis A (Model Posisi Orde 2 dengan Integrator)**.
+Berdasarkan hasil uji *open-loop* 12 V pada Subbab 3.2 (`01_open_loop_5titik.csv` dan `02_open_loop_step_response.csv`), ketika *duty* dinaikkan di atas ambang angkat (`86,0%`–`88,0%`), bola terus terangkat hingga mendekati penahan atas (`+19,69` s.d. `+22,04 cm/s`). Perilaku ini **mendukung Hipotesis A (Model Posisi Orde 2 dengan Integrator)**.
 
 | **Simbol** | **Arti** | **Satuan** | **Sumber nilai** |
 | --- | --- | --- | --- |
@@ -155,11 +155,11 @@ Berdasarkan hasil uji *open-loop* pada Subbab 3.2 (`01_open_loop_5titik.csv` dan
 | $A$ | luas penampang bola | m² | $A = \pi D^2/4$ dengan $D = 40\text{ mm}$, sehingga $A \approx 1{,}257 \times 10^{-3}\text{ m}^2$ |
 | $w$ | kecepatan udara dalam tabung | m/s | Tidak diukur langsung; diwakili oleh duty $u$ |
 | $y$ | ketinggian bola dari kasa | cm | VL53L0X: $y = (d_0 - d)/10$ dengan $d_0 \approx 580\text{ mm}$ |
-| $K$ | gain plant | cm/(s·%) | Estimasi awal dari laju naik `91,5% → 92,0%`: `~9,92 cm/(s·%)` (`(11,22 − 6,26) / 0,5%`) |
+| $K$ | gain plant | cm/(s·%) | Estimasi awal dari laju naik `86,0%` (`+19,69 cm/s`, $\Delta u \approx 1{,}0\%$): `~19,7 cm/(s·%)` |
 | $\tau$ | konstanta waktu dominan | s | Estimasi lanjut perlu *cross-validation* multi-step |
 | $\theta$ | tunda murni (sensor, filter, ZOH, komputasi) | s | Dipengaruhi periode baca `50 ms` dan tunda filter Median 3 + EMA (`α = 0,40`) |
 
-Batas validitas: model linear hanya berlaku di sekitar titik operasi (`91,0–92,0%`) dan tidak memuat *dead-zone* kipas (`≤ 91,0%`), saturasi, *noise* sensor, maupun turbulensi aliran udara.
+Batas validitas: model linear hanya berlaku di sekitar titik operasi (`85,0–88,0%` pada adaptor `12 V`) dan tidak memuat *dead-zone* kipas (`≤ 85,0%`), saturasi, *noise* sensor, maupun turbulensi aliran udara.
 
 ## 2.3 Spesifikasi Perangkat Keras dan Komponen
 
@@ -169,7 +169,7 @@ Batas validitas: model linear hanya berlaku di sekitar titik operasi (`91,0–92
 | **Driver motor** | Modul Dual-MOSFET AOD4184A (saklar sisi-bawah dengan sinyal PWM) | MOSFET N-channel 40 V; R<sub>DS(on)</sub> < 11 mΩ pada V<sub>GS</sub> = 4,5 V; V<sub>GS(th)</sub> 1,7–2,6 V [7]. Kompatibel logika 3,3 V ESP32 (tegangan *trigger* modul `3,3–20 V DC`); frekuensi PWM yang dipakai: **`1000 Hz`** |
 | **Sensor feedback** | VL53L0X (sensor jarak laser Time-of-Flight) | Jangkauan hingga 2 m (kondisi ideal); laser VCSEL 940 nm Class 1; antarmuka I2C hingga 400 kHz; catu chip 2,6–3,5 V; medan pandang 25° [5]. Pin: `SDA → GPIO 21`, `SCL → GPIO 22`, `VIN → 3V3`, `GND → GND`. Filter: Median 3 + EMA (**`α = 0,40`**), mode `DEFAULT`, periode baca **`50 ms`**. Modul breakout: `GY-VL53L0XV2` (VL53L0X v2 dengan regulator LDO bawaan) |
 | **Mikrokontroler (PID digital)** | ESP32 DevKit V1 | Mikroprosesor Xtensa LX6 32-bit hingga 240 MHz; logika 3,3 V; LED PWM (LEDC) hingga 16 kanal; I2C [6]. Pin PWM tunggal: **`GPIO 26`** (tanpa `GPIO 25`/BC337), resolusi **`12-bit`** (`0–4095`), periode cuplik T<sub>a</sub> = **`50 ms`** (`20 Hz`), serial `115200 baud` |
-| **Catu daya dan proteksi** | Adaptor DC 12 V 2 A; dioda flyback 1N4007; kapasitor dekupling 220 µF/25 V | *Common ground* dengan `GND` ESP32. Dioda dipasang paralel terbalik pada kipas untuk meredam lonjakan tegangan induktif; kapasitor menstabilkan catu dekat beban. Tegangan nominal: `12 V DC` |
+| **Catu daya dan proteksi** | Adaptor DC **12 V 2 A**; dioda flyback 1N4007; kapasitor dekupling 220 µF/25 V | *Common ground* dengan `GND` ESP32. Dioda dipasang paralel terbalik pada kipas untuk meredam lonjakan tegangan induktif; kapasitor menstabilkan catu dekat beban. Tegangan nominal: `12 V DC` |
 | **Konstruksi mekanik** | Tabung mika bening vertikal, bola pingpong 40 mm, kasa penahan di atas kipas, kaki penyangga (stik es krim) | Tinggi tabung **`66 cm`**; jarak referensi sensor ke dasar tabung `d_0 ≈ 580 mm`; penahan atas `≈ 23–25 mm` dari sensor; massa bola **`2,7 g`** (`0,0027 kg`); diameter dalam tabung **`45 mm`** (`4,5 cm`); celah isap udara **`0,7 cm`** |
 
 Skema *wiring* lengkap dan foto alat disajikan pada Subbab 3.1.
@@ -201,13 +201,13 @@ Skema *wiring* lengkap dan foto alat disajikan pada Subbab 3.1.
 
 **Gambar 2.2 Grafik simulasi step response untuk variasi Kp, Ki, Kd.**
 
-> **Catatan sinkronisasi simulasi vs *hardware* (Bab 3.3–3.5):** *Gain* simulasi MATLAB di atas (`Kp = 2,40`, `Ki = 2,80`, `Kd = 0,25` pada *step* `10 → 20 cm`) tidak dapat dibandingkan langsung secara angka mentah dengan *gain* *hardware* (`Kp = 0,0060`, `Ki = 0,0020`, `Kd = 0,0050`, `u_bias = 90,8%` pada *setpoint* `37,0 cm`) karena tiga hal: (1) **perbedaan satuan galat** — *firmware* ESP32 memakai `error_mm` (`%/mm`), sehingga $K_p = 0{,}0060\,\%/\text{mm}$ setara `0,060 %/cm`; (2) **sensitivitas plant nyata sangat tinggi** di sekitar titik kerja `91,0–92,0%`; dan (3) **model simulasi nominal** belum memuat *dead-zone* `≤ 91,0%`, histeresis, serta saturasi sempit `88,5–92,5%`.
+> **Catatan sinkronisasi simulasi vs *hardware* (Bab 3.3–3.5):** *Gain* simulasi MATLAB di atas (`Kp = 2,40`, `Ki = 2,80`, `Kd = 0,25` pada *step* `10 → 20 cm`) tidak dapat dibandingkan langsung secara angka mentah dengan *gain* *hardware* (`Kp = 0,0060`, `Ki = 0,0020`, `Kd = 0,0050`, `u_bias = 86,0%` pada *setpoint* `38,0 cm`) karena perbedaan satuan (`%/mm` vs `%/cm`), sensitivitas tinggi kipas `12 V` di rentang `85–88%`, serta model simulasi nominal yang belum memuat *dead-zone* dan saturasi sempit `83,0–88,5%`.
 
 # BAB 3. IMPLEMENTASI DAN PENGUJIAN HARDWARE
 
 ## 3.1 Realisasi Sistem
 
-> 🖼️ *[Sisipkan file: `Gambar_3_1_Skema_Wiring.png` — skema final GPIO 26 → AOD4184 + VL53L0X pada GPIO 21/22]*
+> 🖼️ *[Sisipkan file: `Gambar_3_1_Skema_Wiring.png` — skema final GPIO 26 → AOD4184 + VL53L0X pada GPIO 21/22 + Adaptor 12 V]*
 
 **Gambar 3.1** Skema rangkaian/*wiring* sistem.
 
@@ -221,31 +221,31 @@ Skema *wiring* lengkap dan foto alat disajikan pada Subbab 3.1.
 
 ## 3.2 Karakteristik Open-Loop (Linearitas Plant)
 
-Pengujian *open-loop* 5 titik dilakukan pada *wiring* final (`GPIO 26`, PWM `1000 Hz`, resolusi `12-bit`, `30 Desember 2026`). Seluruh log mentah Serial Monitor (termasuk baris `STATUS: 2`) tersimpan di `SKM_Data_Final/01_open_loop_5titik_log.txt` dan `SKM_Data_Final/01_open_loop_5titik.csv`.
+Pengujian *open-loop* 5 titik dilakukan menggunakan **adaptor 12 V** pada *wiring* final (`GPIO 26`, PWM `1000 Hz`, resolusi `12-bit`, `31 Desember 2026`). Seluruh log mentah Serial Monitor (termasuk baris `STATUS: 2`) tersimpan di `SKM_Data_12V/01_open_loop_5titik_log.txt` dan `SKM_Data_12V/01_open_loop_5titik.csv`.
 
 | *Duty Cycle* / PWM | Sinyal Tegangan Efektif (V)\* | Valid / Invalid (`STATUS: 2`) | Kecepatan Naik Bola (cm/s) | Catatan Pengamatan |
 | :---: | :---: | :---: | :---: | :--- |
-| 10,0 % | ~1,20 V | `0 / 52` | 0,00 | *Dead-zone* (bola diam di dasar) |
-| 90,0 % | ~10,80 V | `0 / 51` | 0,00 | Belum cukup angkat dari kondisi diam |
-| 91,0 % | ~10,92 V | `0 / 61` | 0,00 | Batas akhir *dead-zone* / dasar tabung |
-| 91,5 % | ~10,98 V | `33 / 46` | **+6,26** | Daerah kerja aktif (`289,0 → 188,8 mm`, puncak `163,4 mm`) |
-| 92,0 % | ~11,04 V | `32 / 39` | **+11,22** | Naik cepat (`330,9 → 156,0 mm`, puncak `125,4 mm`) |
+| 10,0 % | ~1,20 V | `0 / 51` | 0,00 | *Dead-zone* (bola diam di dasar) |
+| 85,0 % | ~10,20 V | `0 / 51` | 0,00 | Batas akhir *dead-zone* |
+| 86,0 % | ~10,32 V | `35 / 28` | **+19,69** | Mulai terbang halus ke tengah (`541,0 → 206,2 mm`, puncak `151,3 mm`) |
+| 87,0 % | ~10,44 V | `44 / 21` | **+18,95** | Daerah kerja aktif (`520,0 → 112,5 mm`, puncak `87,9 mm`) |
+| 88,0 % | ~10,56 V | `42 / 19` | **+22,04** | Naik hingga dekat penahan atas (`503,7 → 51,7 mm`, tidak nyangkut) |
 
-> *Catatan:* Tegangan efektif dihitung nominal dari $(duty/100)\times 12\text{ V}$. Pengujian ini menunjukkan *dead-zone* lebar hingga `91,0%` dan *gain* aerodinamis sangat curam di rentang `91,0%–92,0%`.
+> *Catatan:* Tegangan efektif dihitung nominal dari $(duty/100)\times 12\text{ V}$. Dengan adaptor `12 V`, daerah kerja aktif lebih lebar (`85,0%–88,0%`, lebar `3%`) dan transisi bola jauh lebih halus dibanding pengujian awal.
 
-> 🖼️ *[Sisipkan file: `SKM_Data_Final/Gambar_3_4_Open_Loop_5Titik.png`]*
+> 🖼️ *[Sisipkan file: `SKM_Data_12V/Gambar_3_4_Open_Loop_5Titik.png`]*
 
-**Gambar 3.4** Grafik hubungan *duty cycle* PWM terhadap kecepatan naik bola (*open-loop*, 5 titik uji).
+**Gambar 3.4** Grafik hubungan *duty cycle* PWM terhadap kecepatan naik bola (*open-loop* `12 V`, 5 titik uji).
 
-> 🖼️ *[Sisipkan file: `SKM_Data_Final/Gambar_3_5_Open_Loop_Step_Response.png`]*
+> 🖼️ *[Sisipkan file: `SKM_Data_12V/Gambar_3_5_Open_Loop_Step_Response.png`]*
 
-**Gambar 3.5** Grafik *step response open-loop* (`89,5% → 91,8% → OFF`, **75 baris valid** pada fase `step`, data di `SKM_Data_Final/02_open_loop_step_response.csv`).
+**Gambar 3.5** Grafik *step response open-loop* `12 V` (`85,0% → 87,5% → OFF`, **99 baris valid** pada fase `step`, data di `SKM_Data_12V/02_open_loop_step_response.csv`).
 
 ## 3.3 Analisis Perbandingan Step Response (3 Variasi Tuning)
 
 ### 3.3.1 Metode Tuning
 
-Penyetelan parameter PID dilakukan secara empiris berbasis hasil uji *open-loop* (*trial-and-error* terarah) pada `PWM 1000 Hz`, resolusi `12-bit`, batas `88,5%–92,5%`, `u_bias = 90,8%`, dan *setpoint* seragam **`sp_init = 250 mm` → `sp_step = 210 mm` (`37,0 cm` dari dasar tabung dengan `d_0 = 580 mm`)**. Seluruh tiga variasi terekam lengkap (**`165/165` baris, `120/120` baris fase `step`, tanpa *failsafe***):
+Penyetelan parameter PID dilakukan secara empiris berbasis hasil uji *open-loop* `12 V` (*trial-and-error* terarah) pada `PWM 1000 Hz`, resolusi `12-bit`, batas **`83,0%–88,5%`**, **`u_bias = 86,0%`**, dan *setpoint* seragam **`sp_init = 260 mm` → `sp_step = 200 mm` (`38,0 cm` dari dasar tabung dengan `d_0 = 580 mm`)**. Seluruh tiga variasi terekam lengkap (**`165/165` baris, `120` baris fase `step`, tanpa *failsafe***):
 
 1. **Variasi 1 (Hanya P):** $K_p = 0{,}0040$, $K_i = 0$, $K_d = 0$ (`03_pid_var1_P.csv`).
 2. **Variasi 2 (PID Osilasi / agresif tanpa D):** $K_p = 0{,}0150$, $K_i = 0{,}0040$, $K_d = 0$ (`04_pid_var2_Osilasi.csv`).
@@ -253,46 +253,44 @@ Penyetelan parameter PID dilakukan secara empiris berbasis hasil uji *open-loop*
 
 ### 3.3.2 Hasil Perbandingan
 
-| Parameter | *Open-Loop* (`91,8%`) | Variasi 1 (Hanya P) | Variasi 2 (PID Osilasi) | Variasi 3 (PID Optimal) |
+| Parameter | *Open-Loop* (`87,5%`) | Variasi 1 (Hanya P) | Variasi 2 (PID Osilasi) | Variasi 3 (PID Optimal) |
 | --- | :---: | :---: | :---: | :---: |
-| $K_p$ (`%/mm`) | — | 0,0040 | 0,0150 | 0,0060 |
-| $K_i$ (`%/(mm·s)`) | — | 0,0000 | 0,0040 | 0,0020 |
-| $K_d$ (`%·s/mm`) | — | 0,0000 | 0,0000 | 0,0050 |
-| $u_{bias}$ (%) | — | 90,8 | 90,8 | 90,8 |
-| *Setpoint* akhir | — | 37,00 cm (`210 mm`) | 37,00 cm (`210 mm`) | 37,00 cm (`210 mm`) |
-| *Delay Time* ($T_d$) | — | 0,09 detik | 0,74 detik | 0,29 detik |
-| *Rise Time* ($T_r$) | — | 0,05 detik | 0,26 detik | 0,40 detik |
-| *Peak Time* ($T_p$) | — | 0,49 detik | 5,94 detik | 4,09 detik |
-| *Settling Time* ($T_s$) | — | 0,94 detik | 5,94 detik | 4,29 detik |
-| *Maximum Overshoot* ($M_p$) | — | 236,24 % | 50,60 % | **41,93 %** |
-| Posisi akhir rata-rata ($y_{ss}$) | — | 35,26 cm | 36,35 cm | 35,96 cm |
-| *Steady-State Error* ($e_{ss}$) | — | 4,70 % (+1,74 cm) | **1,76 % (+0,65 cm)** | 2,80 % (+1,04 cm) |
+| $K_p$ (`%/mm`) | — (tanpa PID) | 0,0040 | 0,0150 | 0,0060 |
+| $K_i$ (`%/(mm·s)`) | — (tanpa PID) | 0,0000 | 0,0040 | 0,0020 |
+| $K_d$ (`%·s/mm`) | — (tanpa PID) | 0,0000 | 0,0000 | 0,0050 |
+| $u_{bias}$ (%) | — | 86,0 | 86,0 | 86,0 |
+| *Setpoint* akhir | — | 38,00 cm (`200 mm`) | 38,00 cm (`200 mm`) | 38,00 cm (`200 mm`) |
+| *Delay Time* ($T_d$) | — (tanpa SP) | 0,19 detik | 0,69 detik | 0,94 detik |
+| *Rise Time* ($T_r$) | — (tanpa SP) | 1,15 detik | 0,30 detik | 2,15 detik |
+| *Peak Time* ($T_p$) | — (tanpa SP) | 4,44 detik | 5,19 detik | 3,94 detik |
+| *Settling Time* ($T_s$) | — (tidak stabil) | 4,79 detik | 5,94 detik | 5,94 detik |
+| *Maximum Overshoot* ($M_p$) | — (tanpa SP) | 220,98 % | **25,50 %** | 65,85 % |
+| Posisi akhir rata-rata ($y_{ss}$) | — | 36,79 cm | **37,98 cm** | 37,26 cm |
+| *Steady-State Error* ($e_{ss}$) | — | 3,19 % (+1,21 cm) | **0,05 % (+0,02 cm)** | 1,95 % (+0,74 cm) |
 
-> *Ringkasan perbandingan:* Penambahan aksi derivatif $K_d = 0{,}0050$ pada Variasi 3 menurunkan *overshoot* paling rendah (`41,93%` dibanding `236,24%` pada Hanya P dan `50,60%` pada Osilasi) serta mempercepat *settling time* dari `5,94 s` menjadi `4,29 s`. Sementara itu, Variasi 2 memiliki $e_{ss}$ paling kecil (`+0,65 cm`) berkat $K_p$–$K_i$ tinggi namun dengan *settling time* lebih panjang.
+> 🖼️ *[Sisipkan file: `SKM_Data_12V/Gambar_3_6_PID_Comparison.png` dan `SKM_Data_12V/Gambar_3_6b_PID_Optimal_Detail.png`]*
 
-> 🖼️ *[Sisipkan file: `SKM_Data_Final/Gambar_3_6_PID_Comparison.png` dan `SKM_Data_Final/Gambar_3_6b_PID_Optimal_Detail.png`]*
-
-**Gambar 3.6** Grafik *step response* hasil *tuning* pada *hardware* untuk ketiga variasi (`sp = 210 mm` / `37,0 cm`).
+**Gambar 3.6** Grafik *step response* `12 V` hasil *tuning* pada *hardware* untuk ketiga variasi (`sp = 200 mm` / `38,0 cm`).
 
 ## 3.4 Uji Konsistensi (Repeatability Test — N = 5)
 
-Pengujian *repeatability* dilakukan sebanyak $N = 5$ kali menggunakan parameter **PID Optimal** ($K_p = 0{,}0060$, $K_i = 0{,}0020$, $K_d = 0{,}0050$, $u_{bias} = 90{,}8\%$, batas `88,5%–92,5%`) pada *setpoint* `210 mm` (`37,0 cm`). Seluruh **5 repetisi terekam utuh (`165/165` baris, `120` baris fase `step`, tanpa *failsafe*)** — data di `SKM_Data_Final/06_repeat_1.csv` s.d. `06_repeat_5.csv`.
+Pengujian *repeatability* dilakukan sebanyak $N = 5$ kali menggunakan parameter **PID Optimal** ($K_p = 0{,}0060$, $K_i = 0{,}0020$, $K_d = 0{,}0050$, $u_{bias} = 86{,}0\%$, batas `83,0%–88,5%`) pada *setpoint* `200 mm` (`38,0 cm`). Seluruh **5 repetisi terekam utuh (`165/165` baris, `120` baris fase `step`, tanpa *failsafe*)** — data di `SKM_Data_12V/06_repeat_1.csv` s.d. `06_repeat_5.csv`.
 
 | Pengujian Ke- | *Settling Time* ($T_s$) [s] | *Overshoot* ($M_p$) [%] | *Steady-State Error* ($e_{ss}$) [%] | $y_{ss}$ [cm] |
 | :---: | :---: | :---: | :---: | :---: |
-| Pengujian 1 | 2,94 | 25,42 | 1,95 (+0,72 cm) | 36,28 |
-| Pengujian 2 | 4,99 | 25,59 | 1,64 (+0,61 cm) | 36,39 |
-| Pengujian 3 | 3,09 | 36,72 | 2,19 (+0,81 cm) | 36,19 |
-| Pengujian 4 | 5,60 | 43,26 | 1,98 (+0,73 cm) | 36,27 |
-| Pengujian 5 | 5,94 | 50,94 | 2,09 (+0,77 cm) | 36,23 |
-| **Rata-rata ($\mu$)** | **4,51** | **36,38** | **1,97 (+0,73 cm)** | **36,27** |
-| **Standar Deviasi ($\sigma$)** | **1,41** | **11,14** | **0,21 (0,08 cm)** | **0,08** |
+| Pengujian 1 | 4,10 | 38,03 | 2,50 (+0,95 cm) | 37,05 |
+| Pengujian 2 | 5,89 | 34,01 | 2,46 (+0,93 cm) | 37,07 |
+| Pengujian 3 | 3,59 | 19,32 | 3,11 (+1,18 cm) | 36,82 |
+| Pengujian 4 | 4,64 | 31,01 | 2,59 (+0,98 cm) | 37,02 |
+| Pengujian 5 | 3,94 | 22,80 | 2,68 (+1,02 cm) | 36,98 |
+| **Rata-rata ($\mu$)** | **4,43** | **29,03** | **2,67 (+1,01 cm)** | **36,99** |
+| **Standar Deviasi ($\sigma$)** | **0,90** | **7,79** | **0,26 (0,10 cm)** | **0,10** |
 
-> *Catatan konsistensi:* Posisi akhir kelima pengujian sangat rapat di rentang **`36,19–36,39 cm`** dengan standar deviasi hanya **`0,08 cm` (`0,8 mm`)**. Rata-rata galat tunak relatif terhadap *setpoint* `37,0 cm` adalah **`1,97%`**, memenuhi toleransi kestabilan `2%`.
+> *Catatan konsistensi:* Posisi akhir kelima pengujian sangat rapat di rentang **`36,82–37,07 cm`** dengan standar deviasi hanya **`0,10 cm` (`1,0 mm`)**.
 
-> 🖼️ *[Sisipkan file: `SKM_Data_Final/Gambar_3_6c_Repeatability_N5.png`]*
+> 🖼️ *[Sisipkan file: `SKM_Data_12V/Gambar_3_6c_Repeatability_N5.png`]*
 
-**Gambar 3.6c** Grafik uji konsistensi (*repeatability*, $N = 5$) menggunakan parameter PID Optimal.
+**Gambar 3.6c** Grafik uji konsistensi `12 V` (*repeatability*, $N = 5$) menggunakan parameter PID Optimal.
 
 Rumus yang digunakan ($N = 5$):
 
@@ -300,13 +298,13 @@ $$\mu = \frac{1}{N}\sum_{i=1}^{N} x_i, \qquad \sigma = \sqrt{\frac{1}{N-1}\sum_{
 
 ## 3.5 Uji Ketahanan Gangguan (Disturbance Rejection)
 
-- **Jenis Gangguan:** Penurunan aliran udara mendadak (*duty* dipaksa turun ke **`84,0%`** selama **`0,5 detik`**, lalu dikembalikan ke mode `AUTO PID`) saat sistem berada pada *setpoint* `210 mm` (`37,0 cm`) — data: `SKM_Data_Final/07_disturbance_rejection.csv` (**`275/275` baris, tanpa *failsafe***).
-- **Waktu Pemulihan (*Recovery Time*, pita toleransi 2%):** **`4,29 detik`**
-- **Penyimpangan Maksimum Sinyal pasca-gangguan:** **`11,37 cm`** (**`30,73%`** dari *setpoint* `37,0 cm`)
+- **Jenis Gangguan:** Penurunan aliran udara mendadak (*duty* dipaksa turun ke **`80,0%`** selama **`0,5 detik`**, lalu dikembalikan ke mode `AUTO PID`) saat sistem berada pada *setpoint* `200 mm` (`38,0 cm`) — data: `SKM_Data_12V/07_disturbance_rejection.csv` (**`275/275` baris, tanpa *failsafe***).
+- **Waktu Pemulihan (*Recovery Time*, pita toleransi 2%):** **`4,89 detik`**
+- **Penyimpangan Maksimum Sinyal pasca-gangguan:** **`10,44 cm`** (**`27,47%`** dari *setpoint* `38,0 cm`)
 
-> 🖼️ *[Sisipkan file: `SKM_Data_Final/Gambar_3_7_Disturbance_Rejection.png`]*
+> 🖼️ *[Sisipkan file: `SKM_Data_12V/Gambar_3_7_Disturbance_Rejection.png`]*
 
-**Gambar 3.7** Grafik respons sistem terhadap gangguan penurunan aliran udara sesaat (`duty = 84,0%`, `0,5 s`).
+**Gambar 3.7** Grafik respons sistem `12 V` terhadap gangguan penurunan aliran udara sesaat (`duty = 80,0%`, `0,5 s`).
 
 ---
 
@@ -314,28 +312,28 @@ $$\mu = \frac{1}{N}\sum_{i=1}^{N} x_i, \qquad \sigma = \sqrt{\frac{1}{N-1}\sum_{
 
 ## 4.1 Validasi Spesifikasi (Target vs Hasil Nyata)
 
-| Parameter Kinerja | Target Awal (Subbab 1.2–1.3) | Hasil Rata-rata ($\mu$) — `SKM_Data_Final` | Status Ketercapaian |
+| Parameter Kinerja | Target Awal (Subbab 1.2–1.3) | Hasil Rata-rata ($\mu$) — `SKM_Data_12V` | Status Ketercapaian |
 | --- | :---: | :---: | --- |
-| *Settling Time* ($T_s$, pita 2%) | ≤ 3,0 s | `4,51 s ± 1,41 s` (Uji 1: `2,94 s`) | **Belum tercapai pada rata-rata** (mendekati target) |
-| *Maximum Overshoot* ($M_p$) | ≤ 15 % | `36,38 % ± 11,14 %` | **Belum tercapai** (dampak *gain* aerodinamis tajam) |
-| *Steady-State Error* ($e_{ss}$) | ≤ 0,5 cm (~2%) | **`0,73 cm ± 0,08 cm` (`1,97 %`)** | **Tercapai secara persen (≤ 2%)**, selisih `0,23 cm` dari batas `0,5 cm` |
-| *Recovery Time* gangguan (pita 2%) | ≤ 3,0 s | `4,29 s` (simpangan maks `11,37 cm` / `30,73%`) | **Belum tercapai** (sistem mampu pulih kembali tanpa *failsafe*) |
+| *Settling Time* ($T_s$, pita 2%) | ≤ 3,0 s | `4,43 s ± 0,90 s` | **Belum tercapai** (konsisten, mendekati target) |
+| *Maximum Overshoot* ($M_p$) | ≤ 15 % | `29,03 % ± 7,79 %` | **Belum tercapai** (Uji 3 terbaik: `19,32 %`) |
+| *Steady-State Error* ($e_{ss}$) | ≤ 0,5 cm (~2%) | `1,01 cm ± 0,10 cm` (`2,67 %`) | **Belum tercapai pada Variasi 3** *(catatan: Variasi 2 mencapai **`0,02 cm / 0,05%`**)* |
+| *Recovery Time* gangguan (pita 2%) | ≤ 3,0 s | `4,89 s` (simpangan maks `10,44 cm` / `27,47%`) | **Belum tercapai** (sistem mampu pulih kembali tanpa *failsafe*) |
 
 ## 4.2 Analisis Kritis Mendalam
 
-1. **Pengaruh Fisik Perubahan *Gain* PID (`03`, `04`, `05`)**
-   - **Hanya P (`03_pid_var1_P.csv`, $K_p = 0{,}0040$, $K_i = 0$, $K_d = 0$):** respons awal sangat cepat (`T_d = 0,09 s`, `T_r = 0,05 s`), namun tanpa peredaman derivatif memicu lonjakan awal paling tinggi (`M_p = 236,24%`) dan tanpa aksi integral menyisakan galat tunak terbesar (`e_ss = +1,74 cm` / `4,70%`).
-   - **PID Agresif tanpa D (`04_pid_var2_Osilasi.csv`, $K_p = 0{,}0150$, $K_i = 0{,}0040$, $K_d = 0$):** kombinasi $K_p$–$K_i$ tinggi berhasil menekan galat tunak menjadi paling kecil (`e_ss = +0,65 cm` / `1,76%`), tetapi memperpanjang *settling time* (`T_s = 5,94 s`) akibat ayunan yang lambat mereda (`M_p = 50,60%`).
-   - **PID Optimal (`05_pid_var3_Optimal.csv`, $K_p = 0{,}0060$, $K_i = 0{,}0020$, $K_d = 0{,}0050$):** penambahan $K_d$ berhasil menekan *overshoot* menjadi terendah (`41,93%`) dan mempercepat penetapan (`T_s = 4,29 s`) dibanding Variasi 2. Pada pengujian konsistensi `N = 5`, posisi akhir sangat konsisten di `36,27 ± 0,08 cm` (`e_ss = 1,97% ± 0,21%`).
+1. **Pengaruh Fisik Perubahan *Gain* PID (`03`, `04`, `05` pada `12 V`)**
+   - **Hanya P (`03_pid_var1_P.csv`, $K_p = 0{,}0040$, $K_i = 0$, $K_d = 0$):** tanpa aksi integral menyisakan galat tunak terbesar (`e_ss = +1,21 cm` / `3,19%`) dan tanpa aksi derivatif menghasilkan *overshoot* paling besar (`M_p = 220,98%`).
+   - **PID Agresif tanpa D (`04_pid_var2_Osilasi.csv`, $K_p = 0{,}0150$, $K_i = 0{,}0040$, $K_d = 0$):** pada adaptor `12 V` dengan daerah kerja lebih lebar (`85–88%`), penguatan `Kp`–`Ki` tinggi justru memberi akurasi akhir sangat baik (`y_ss = 37,98 cm`, **`e_ss = +0,02 cm / 0,05%`**) dan *rise time* tercepat (`T_r = 0,30 s`), dengan *settling time* `5,94 s`.
+   - **PID Optimal (`05_pid_var3_Optimal.csv`, $K_p = 0{,}0060$, $K_i = 0{,}0020$, $K_d = 0{,}0050$):** memberikan keseimbangan waktu puncak tercepat (`T_p = 3,94 s`) dan *repeatability* sangat konsisten di `N = 5` (`y_ss = 36,99 ± 0,10 cm`, `T_s = 4,43 ± 0,90 s`, `M_p = 29,03 ± 7,79%`).
 
-2. **Kompromi Desain (*Trade-off*) & Kesenjangan Simulasi terhadap *Hardware***
-   - Pada *hardware* terlihat kompromi klasik: menaikkan $K_p$ dan $K_i$ memperkecil $e_{ss}$ (`1,74 → 0,65 cm`), tetapi menambah osilasi dan memperlambat $T_s$. Penambahan $K_d$ meredam *overshoot* (`236,24% → 41,93%`), namun pada sistem dengan *noise* sensor dan tunda filter, $K_d$ tidak dapat diperbesar berlebihan.
-   - *Gain* *hardware* jauh lebih kecil secara nominal dibanding simulasi MATLAB (Bab 2.4) akibat perbedaan satuan (`%/mm` vs `%/cm`) dan sensitivitas tinggi kipas `San Ace` di sekitar titik kerja `91,0–92,0%`.
+2. **Kompromi Desain (*Trade-off*) & Perbandingan `12 V` vs Simulasi**
+   - Pergantian catu daya ke **`12 V`** memperlebar daerah kerja aktif dari `~1%` menjadi **`~3%` (`85,0%–88,0%`)**, sehingga bola naik lebih halus, tidak mudah tersangkut di penahan atas, dan seluruh pengujian berjalan `100%` tanpa *failsafe*.
+   - *Gain* *hardware* tetap lebih kecil secara nominal dibanding simulasi MATLAB (Bab 2.4) akibat perbedaan satuan (`%/mm` vs `%/cm`) dan karakteristik *dead-zone* lebar kipas *brushless* yang belum dimodelkan pada simulasi nominal.
 
 3. **Faktor Non-Idealitas *Hardware***
-   - ***Dead-zone* lebar & daerah kerja sempit:** kendali PWM sisi-daya pada kipas *brushless* (`AOD4184`, `1000 Hz`) menghasilkan *dead-zone* hingga `91,0%`, sehingga seluruh kendali aktif berlangsung pada rentang sangat sempit (`88,5%–92,5%`). Pemakaian resolusi `12-bit` (`4096` langkah) menjadi kunci agar langkah koreksi PID tetap halus.
-   - **Sensitivitas posisi sensor & turbulensi:** perubahan sudut sangat kecil pada `VL53L0X` di mulut tabung dapat menyebabkan sinar laser 25° mengenai dinding mika/lakban. Pemasangan dudukan kaku dan penahan bola terpisah di bawah sensor terbukti menstabilkan pembacaan sehingga seluruh pengujian `SKM_Data_Final` berjalan tanpa satu pun *failsafe*.
-   - **Tunda filter & dinamika aktuator:** kombinasi Median 3 + EMA (`α = 0,40`) memperhalus *noise* tetapi memberi sedikit jeda fasa yang berkontribusi terhadap $M_p$ dan $T_s$ di atas target awal `3,0 s`.
+   - ***Dead-zone* lebar (`0%–85,0%`):** akibat kendali PWM sisi-daya (`AOD4184`, `1000 Hz`) pada kipas *brushless* San Ace. Resolusi PWM **`12-bit`** (`4096` langkah) menjaga langkah koreksi PID tetap halus di dalam rentang `83,0%–88,5%`.
+   - **Sensitivitas posisi sensor `VL53L0X`:** bidang pandang 25° menuntut dudukan kaku yang terpisah dari penahan bola agar laser tidak mengenai dinding mika saat bola bergetar.
+   - **Tunda filter:** kombinasi Median 3 + EMA (`α = 0,40`) meredam *noise* jarak dengan baik tetapi memberi sedikit jeda fasa yang ikut berkontribusi terhadap $M_p$ dan $T_s$ di atas `3,0 s`.
 
 ---
 
@@ -343,18 +341,18 @@ $$\mu = \frac{1}{N}\sum_{i=1}^{N} x_i, \qquad \sigma = \sqrt{\frac{1}{N-1}\sum_{
 
 ## 5.1 Kesimpulan
 
-1. **Realisasi & Karakteristik *Open-Loop* (Tujuan 1):** Sistem kendali PID digital berbasis ESP32 DevKit V1, sensor VL53L0X (`50 ms / 20 Hz`, Median 3 + EMA `α = 0,40`), modul MOSFET AOD4184 (`GPIO 26`, PWM `1000 Hz`, `12-bit`), dan kipas 12 V Sanyo Denki San Ace `9GAX0412P3S006` telah direalisasikan dengan *dead-zone* hingga `91,0%` dan daerah kerja aktif `91,5%` (`+6,26 cm/s`) hingga `92,0%` (`+11,22 cm/s`), mendukung Hipotesis A (model integrator).
-2. **Pencapaian Target Respons Transien (Tujuan 2):** Pada dataset final `SKM_Data_Final` (`N = 5`), rata-rata $e_{ss} = \mathbf{1{,}97\% \pm 0{,}21\%}$ (`+0,73 ± 0,08 cm`) sudah memenuhi batas toleransi `2%`, sementara $T_s = 4{,}51 \pm 1{,}41\text{ s}$ (Uji 1 mencapai `2,94 s`) dan $M_p = 36{,}38 \pm 11{,}14\%$ masih sedikit di atas target awal `3,0 s` dan `15%`.
-3. **Korelasi *Gain* PID (Tujuan 3):** Pengendali P murni (`Kp = 0,0040`) menghasilkan *overshoot* terbesar (`236,24%`) dan `e_ss = +1,74 cm`; Variasi 2 (tanpa D) menekan `e_ss` ke `+0,65 cm` namun memperpanjang `T_s = 5,94 s`; sedangkan Variasi 3 (PID Optimal dengan `Kd = 0,0050`) memberikan kompromi terbaik dengan *overshoot* terendah (`41,93%`) dan `T_s = 4,29 s`.
-4. **Konsistensi/*Repeatability* $N = 5$ (Tujuan 4):** Seluruh 5 pengujian berjalan utuh tanpa *failsafe* dengan konsistensi posisi akhir sangat tinggi (`y_ss = 36,27 cm`, $\sigma = \mathbf{0{,}08\text{ cm}}$ / `0,8 mm`; `e_ss = 1,97% ± 0,21%`).
-5. **Ketahanan Gangguan (Tujuan 5):** Saat diberi gangguan penurunan *duty* ke `84,0%` selama `0,5 s`, sistem mengalami simpangan maksimum `11,37 cm` (`30,73%`) dan mampu kembali ke pita toleransi `2%` dengan *Recovery Time* **`4,29 detik`**.
+1. **Realisasi & Karakteristik *Open-Loop* `12 V` (Tujuan 1):** Sistem kendali PID digital berbasis ESP32 DevKit V1, sensor VL53L0X (`50 ms / 20 Hz`, Median 3 + EMA `α = 0,40`), modul MOSFET AOD4184 (`GPIO 26`, PWM `1000 Hz`, `12-bit`), adaptor **`12 V 2 A`**, dan kipas Sanyo Denki San Ace `9GAX0412P3S006` telah direalisasikan dengan *dead-zone* hingga `85,0%` dan daerah kerja aktif `86,0%–88,0%` (`+18,95` s.d. `+22,04 cm/s`), mendukung Hipotesis A (model integrator).
+2. **Pencapaian Target Respons Transien (Tujuan 2):** Pada konfigurasi Variasi 3 (`N = 5`), diperoleh `T_s = 4,43 ± 0,90 s`, `M_p = 29,03 ± 7,79%`, dan `e_ss = 1,01 ± 0,10 cm` (`2,67%`); sementara Variasi 2 (`Kp = 0,015`, `Ki = 0,004`) berhasil menembus target galat tunak dengan **`e_ss = +0,02 cm` (`0,05%`)**.
+3. **Korelasi *Gain* PID (Tujuan 3):** Pengendali P murni (`Kp = 0,0040`) menghasilkan *overshoot* terbesar (`220,98%`) dan `e_ss = +1,21 cm`; menambahkan `Ki = 0,0040` dengan `Kp = 0,0150` (Variasi 2) menekan `e_ss` ke `0,02 cm` dan `M_p` ke `25,50%`; sedangkan Variasi 3 (`Kp = 0,006, Ki = 0,002, Kd = 0,005`) memberikan respons konsisten di `N = 5`.
+4. **Konsistensi/*Repeatability* $N = 5$ (Tujuan 4):** Seluruh 5 pengujian berjalan utuh (`165/165` baris) tanpa *failsafe* dengan sebaran posisi akhir sangat rapat (`y_ss = 36,99 cm`, $\sigma = \mathbf{0{,}10\text{ cm}}$ / `1,0 mm`; `T_s = 4,43 ± 0,90 s`; `M_p = 29,03 ± 7,79%`).
+5. **Ketahanan Gangguan (Tujuan 5):** Saat diberi gangguan penurunan *duty* ke `80,0%` selama `0,5 s`, sistem mengalami simpangan maksimum `10,44 cm` (`27,47%`) dan mampu kembali pulih dengan *Recovery Time* **`4,89 detik`** tanpa *failsafe*.
 
 ## 5.2 Saran
 
-1. **Perbaikan konstruksi mekanik tabung:** gunakan pipa akrilik bening kaku agar permukaan dalam tabung silindris sempurna serta pisahkan rangka penahan bola dari dudukan sensor `VL53L0X` agar tidak tergeser saat bola memantul ke atas.
-2. **Peningkatan kontroler & driver:** gunakan kontrol PWM langsung pada pin kontrol kipas `25 kHz` (atau ganti `1N4007` dengan dioda *Schottky*) untuk memperlebar rentang kerja linear dari *dead-zone* `91%`, sehingga penalaan PID dapat menekan $M_p \le 15\%$ dan $T_s \le 3{,}0\text{ s}$.
-3. **Optimasi filter & penjadwalan:** evaluasi pengurangan tunda filter (misalnya `α = 0,50–0,60` atau periode cuplik `33 ms`) dan terapkan *gain-scheduling* ringan di sekitar *setpoint* untuk mempercepat pemulihan gangguan.
-4. **Pembaruan simulasi MATLAB:** masukkan parameter *dead-zone*, saturasi, dan tunda filter aktual ke model simulasi agar hasil MATLAB semakin mendekati perilaku perangkat keras.
+1. **Eksplorasi *tuning* di sekitar Variasi 2 + sedikit `Kd`:** karena pada `12 V`, `Kp = 0,015` dan `Ki = 0,004` sudah mencapai `e_ss = 0,02 cm`, penambahan `Kd` kecil (`0,002–0,004`) berpotensi menekan `T_s ≤ 3,0 s` dan `M_p ≤ 15%`.
+2. **Perbaikan konstruksi mekanik tabung:** gunakan pipa akrilik bening kaku serta pisahkan rangka penahan bola dari dudukan sensor `VL53L0X` agar pembacaan tetap stabil.
+3. **Peningkatan driver & filter:** gunakan kontrol PWM langsung `25 kHz` (atau ganti `1N4007` dengan dioda *Schottky*) untuk memperlebar rentang kerja linear dari *dead-zone* `85%`, serta uji pengurangan tunda filter (`α = 0,50–0,60`).
+4. **Pembaruan simulasi MATLAB:** masukkan parameter *dead-zone*, saturasi `83,0–88,5%`, dan tunda filter aktual ke model simulasi agar hasil MATLAB semakin mendekati perilaku perangkat keras.
 
 ---
 
@@ -389,6 +387,6 @@ $$\mu = \frac{1}{N}\sum_{i=1}^{N} x_i, \qquad \sigma = \sqrt{\frac{1}{N-1}\sum_{
 | 29 Des 2026 | Gemini | *"Bantu rapikan tata bahasa, struktur kalimat, dan konsistensi format Markdown pada draf awal Bab 1–2 yang sudah kami susun."* | Subbab 1.1–1.3 & Bab 2 | Diperiksa ulang bersama kelompok & disesuaikan dengan spesifikasi alat nyata |
 | 29 Des 2026 | Antigravity | *"Koreksi laporan kami dan cek ketidaksinkronan antara tabel simulasi, perhitungan rata-rata/standar deviasi, serta data pengujian CSV."* | Subbab 2.2, 2.4, 3.4, 4.1 | Diverifikasi terhadap log CSV eksperimen dan perhitungan kelompok |
 | 29–30 Des 2026 | Antigravity | *"Buatkan skema wiring (Gambar 3.1) dan flowchart PID digital (Gambar 3.3) sesuai pinout GPIO 26, komponen, dan alur firmware kami."* | Subbab 3.1 (Gambar 3.1 & 3.3) | Dicek langsung terhadap *wiring* fisik alat dan kode `vl530x.ino` |
-| 30 Des 2026 | Gemini & Antigravity | *"Bantu menyusun redaksi analisis kritis, kesimpulan, serta merapikan sitasi dan format draf berdasarkan data uji akhir kami (`SKM_Data_Final`)."* | Subbab 4.2, Bab 5, & Daftar Pustaka | Seluruh angka berasal dari pengujian luring kelompok; narasi ditinjau ulang |
+| 30–31 Des 2026 | Gemini & Antigravity | *"Bantu menyusun redaksi analisis kritis, kesimpulan, serta merapikan sitasi dan format draf berdasarkan data uji akhir adaptor 12 V (`SKM_Data_12V`)."* | Subbab 4.2, Bab 5, & Daftar Pustaka | Seluruh angka berasal dari pengujian luring kelompok; narasi ditinjau ulang |
 
 > **Catatan:** Lampirkan juga tangkapan layar hasil eksekusi *prompt* AI di setiap baris pada tabel.
